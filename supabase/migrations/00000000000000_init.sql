@@ -1,0 +1,2 @@
+-- Migration directory initialized in Phase 0.
+-- Phase 1 will add the PathTracker Postgres tables and Row Level Security policies.
