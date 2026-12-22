@@ -1,72 +1,71 @@
 "use client";
 
 import * as React from "react";
-import { animate, useMotionValue, useReducedMotion } from "framer-motion";
+import NumberFlow, { useCanAnimate } from "@number-flow/react";
+import { useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { EASE_EDITORIAL } from "@/lib/motion";
 
 interface AnimatedNumberProps {
   value: number;
   decimals?: number;
   prefix?: string;
   suffix?: string;
-  duration?: number;
+  font?: "mono" | "serif";
   className?: string;
+  animateOnView?: boolean;
 }
 
 /**
- * Smoothly interpolates numeric values using JetBrains Mono tabular numerals.
- * Respects prefers-reduced-motion by rendering the target value directly.
+ * Tabular-nums animated readout powered by @number-flow/react.
+ * Counts up from 0 on first view when animateOnView is enabled.
  */
 export function AnimatedNumber({
   value,
   decimals = 0,
   prefix = "",
   suffix = "",
-  duration = 0.4,
+  font = "mono",
   className,
+  animateOnView = true,
 }: AnimatedNumberProps) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.05 });
   const prefersReducedMotion = useReducedMotion();
-  const motionValue = useMotionValue(value);
-  const [animatedDisplay, setAnimatedDisplay] = React.useState<string>(() =>
-    formatNumericValue(value, decimals)
-  );
+  const canAnimate = useCanAnimate({ respectMotionPreference: true });
 
-  React.useEffect(() => {
-    if (prefersReducedMotion) {
-      motionValue.set(value);
-      return;
-    }
-
-    const controls = animate(motionValue, value, {
-      duration,
-      ease: EASE_EDITORIAL,
-      onUpdate: (latest) => {
-        setAnimatedDisplay(formatNumericValue(latest, decimals));
-      },
-    });
-
-    return () => {
-      controls.stop();
-    };
-  }, [value, decimals, duration, motionValue, prefersReducedMotion]);
-
-  const renderedValue = prefersReducedMotion
-    ? formatNumericValue(value, decimals)
-    : animatedDisplay;
+  const targetValue = prefersReducedMotion || !animateOnView ? value : inView ? value : 0;
 
   return (
-    <span className={cn("type-mono-num", className)}>
-      {prefix}
-      {renderedValue}
-      {suffix}
+    <span
+      ref={ref}
+      className={cn(
+        "inline-flex items-baseline tabular-nums",
+        font === "serif" ? "font-serif" : "font-mono",
+        className
+      )}
+    >
+      {canAnimate ? (
+        <NumberFlow
+          value={targetValue}
+          locales="en-US"
+          prefix={prefix}
+          suffix={suffix}
+          respectMotionPreference
+          format={{
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          }}
+        />
+      ) : (
+        <span>
+          {prefix}
+          {value.toLocaleString("en-US", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          })}
+          {suffix}
+        </span>
+      )}
     </span>
   );
-}
-
-function formatNumericValue(num: number, decimals: number): string {
-  return num.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
 }

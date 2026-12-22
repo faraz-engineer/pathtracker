@@ -34,7 +34,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "bg-surface border-hairline fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border p-6 shadow-lg duration-200",
+        "bg-elevated border-hairline fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border p-6 shadow-[var(--surface-highlight),var(--shadow-lg)] duration-200",
         className
       )}
       {...props}
@@ -42,7 +42,7 @@ const DialogContent = React.forwardRef<
       {children}
       {!hideClose && (
         <DialogPrimitive.Close
-          className="text-muted hover:bg-subtle hover:text-foreground focus-visible:outline-accent absolute top-4 right-4 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] transition-colors focus-visible:outline-2"
+          className="text-muted hover:bg-hover hover:text-foreground focus-visible:outline-accent absolute top-4 right-4 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] transition-colors focus-visible:outline-2"
           aria-label="Close dialog"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -54,7 +54,7 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col gap-1.5 pr-8 text-left", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-1 pr-8 text-left", className)} {...props} />;
 }
 
 function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

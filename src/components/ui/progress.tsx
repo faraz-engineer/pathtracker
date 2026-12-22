@@ -3,22 +3,23 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { TRANSITION_SLOW } from "@/lib/motion";
+import { TRANSITION_PROGRESS } from "@/lib/motion";
+import { AnimatedNumber } from "@/components/shared/animated-number";
 
-type ProgressTone = "accent" | "success" | "warning" | "danger";
+type ProgressTone = "accent" | "warning" | "danger" | "info";
 
 const toneFillClass: Record<ProgressTone, string> = {
   accent: "bg-accent",
-  success: "bg-success",
   warning: "bg-warning",
   danger: "bg-danger",
+  info: "bg-info",
 };
 
 const toneStrokeColor: Record<ProgressTone, string> = {
   accent: "var(--accent)",
-  success: "var(--success)",
   warning: "var(--warning)",
   danger: "var(--danger)",
+  info: "var(--info)",
 };
 
 export interface ProgressProps {
@@ -32,7 +33,7 @@ export interface ProgressProps {
 }
 
 /**
- * Animated linear progress bar with optional label and tabular-nums readout.
+ * Animated linear progress bar filling from 0 on first view.
  */
 export function Progress({
   value,
@@ -53,9 +54,11 @@ export function Progress({
         <div className="flex items-center justify-between gap-2 text-xs">
           {label ? <span className="text-secondary font-medium">{label}</span> : <span />}
           {showValue && (
-            <span className="type-mono-num text-foreground font-medium">
-              {Math.round(clampedPct)}%
-            </span>
+            <AnimatedNumber
+              value={Math.round(clampedPct)}
+              suffix="%"
+              className="text-foreground text-xs font-medium"
+            />
           )}
         </div>
       )}
@@ -67,14 +70,15 @@ export function Progress({
         aria-label={label ?? "Progress"}
         className={cn(
           "bg-subtle border-hairline w-full overflow-hidden rounded-full border",
-          size === "sm" ? "h-1.5" : "h-2.5"
+          size === "sm" ? "h-1.5" : "h-2"
         )}
       >
         <motion.div
           className={cn("h-full rounded-full", toneFillClass[tone])}
           initial={prefersReducedMotion ? false : { width: 0 }}
-          animate={{ width: `${clampedPct}%` }}
-          transition={prefersReducedMotion ? { duration: 0 } : TRANSITION_SLOW}
+          whileInView={{ width: `${clampedPct}%` }}
+          viewport={{ once: true, amount: 0.05 }}
+          transition={prefersReducedMotion ? { duration: 0 } : TRANSITION_PROGRESS}
         />
       </div>
     </div>
@@ -93,13 +97,13 @@ export interface ProgressRingProps {
 }
 
 /**
- * Animated circular SVG progress ring with JetBrains Mono percentage readout.
+ * Animated circular SVG progress ring counting from 0 on first view.
  */
 export function ProgressRing({
   value,
   max = 100,
   size = 88,
-  strokeWidth = 7,
+  strokeWidth = 6,
   tone = "accent",
   label,
   sublabel,
@@ -143,14 +147,17 @@ export function ProgressRing({
             strokeLinecap="round"
             strokeDasharray={circumference}
             initial={prefersReducedMotion ? false : { strokeDashoffset: circumference }}
-            animate={{ strokeDashoffset: targetOffset }}
-            transition={prefersReducedMotion ? { duration: 0 } : TRANSITION_SLOW}
+            whileInView={{ strokeDashoffset: targetOffset }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={prefersReducedMotion ? { duration: 0 } : TRANSITION_PROGRESS}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="type-mono-num text-foreground text-base font-semibold">
-            {Math.round(clampedPct)}%
-          </span>
+          <AnimatedNumber
+            value={Math.round(clampedPct)}
+            suffix="%"
+            className="text-foreground text-[15px] font-semibold"
+          />
           {sublabel && <span className="text-muted text-[10px] font-medium">{sublabel}</span>}
         </div>
       </div>

@@ -24,13 +24,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           type={type}
           aria-invalid={error || undefined}
           className={cn(
-            "bg-surface text-foreground placeholder:text-muted flex h-9 w-full rounded-md border px-3 py-1.5 text-sm shadow-xs transition-[border-color,box-shadow,background-color] duration-150",
-            "file:border-0 file:bg-transparent file:text-sm file:font-medium",
-            "disabled:bg-subtle disabled:text-muted disabled:cursor-not-allowed disabled:opacity-70",
+            "bg-surface text-foreground placeholder:text-muted flex h-9 w-full rounded-md border px-3 py-1.5 text-[13px] shadow-xs transition-[border-color,box-shadow,background-color] duration-150",
+            "file:border-0 file:bg-transparent file:text-xs file:font-medium",
+            "disabled:bg-subtle disabled:text-muted disabled:cursor-not-allowed disabled:opacity-65",
             error
               ? "border-danger focus-visible:outline-danger"
               : "border-hairline hover:border-border-strong focus-visible:border-accent focus-visible:outline-accent",
-            "focus-visible:outline-2 focus-visible:outline-offset-0",
+            "focus-visible:shadow-[0_0_0_3px_var(--accent-glow)] focus-visible:outline-1 focus-visible:outline-offset-0",
             leadingIcon && "pl-9",
             trailingElement && "pr-9",
             className
@@ -59,7 +59,7 @@ export interface FormFieldProps {
 function FormField({ id, label, hint, error, required, children, className }: FormFieldProps) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-foreground flex items-center gap-1 text-xs font-medium">
+      <label htmlFor={id} className="type-label text-foreground flex items-center gap-1">
         <span>{label}</span>
         {required && (
           <span className="text-danger" aria-hidden="true">
@@ -69,7 +69,7 @@ function FormField({ id, label, hint, error, required, children, className }: Fo
       </label>
       {children}
       {error ? (
-        <p className="text-danger text-xs" role="alert">
+        <p className="text-danger-text text-xs" role="alert">
           {error}
         </p>
       ) : hint ? (

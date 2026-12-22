@@ -9,9 +9,9 @@ const badgeVariants = cva(
       variant: {
         neutral: "bg-subtle text-secondary border-hairline",
         accent: "bg-accent-soft text-accent-soft-fg border-accent-border",
-        success: "bg-success-soft text-success-soft-fg border-success-border",
         warning: "bg-warning-soft text-warning-soft-fg border-warning-border",
         danger: "bg-danger-soft text-danger-soft-fg border-danger-border",
+        info: "bg-info-soft text-info-soft-fg border-info-border",
         outline: "bg-transparent text-secondary border-border-strong",
       },
     },
@@ -24,9 +24,9 @@ const badgeVariants = cva(
 const dotColorMap: Record<NonNullable<VariantProps<typeof badgeVariants>["variant"]>, string> = {
   neutral: "bg-muted",
   accent: "bg-accent",
-  success: "bg-success",
   warning: "bg-warning",
   danger: "bg-danger",
+  info: "bg-info",
   outline: "bg-secondary",
 };
 

@@ -25,21 +25,38 @@ function SkeletonText({ lines = 3, className }: { lines?: number; className?: st
 
 function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "bg-surface border-hairline flex flex-col gap-4 rounded-lg border p-6 shadow-xs",
-        className
-      )}
-    >
+    <div aria-hidden="true" className={cn("pt-surface-card flex flex-col gap-4 p-5", className)}>
       <div className="flex items-center justify-between gap-4">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-5 w-16 rounded-[6px]" />
+        <Skeleton className="h-3.5 w-28" />
+        <Skeleton className="h-5 w-14 rounded-[6px]" />
       </div>
-      <Skeleton className="h-8 w-24" />
+      <Skeleton className="h-9 w-24" />
       <SkeletonText lines={2} />
     </div>
   );
 }
 
-export { Skeleton, SkeletonText, SkeletonCard };
+function SkeletonTable({ rows = 4, className }: { rows?: number; className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn("pt-surface-card overflow-hidden", className)}>
+      <div className="border-hairline flex items-center justify-between border-b px-5 py-3">
+        <Skeleton className="h-3.5 w-32" />
+        <Skeleton className="h-6 w-20 rounded-[6px]" />
+      </div>
+      <div className="divide-y divide-[var(--border-hairline)]">
+        {Array.from({ length: rows }).map((_, index) => (
+          <div key={index} className="flex items-center justify-between gap-4 px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-2 w-2 rounded-full" />
+              <Skeleton className="h-3.5 w-40" />
+            </div>
+            <Skeleton className="h-5 w-20 rounded-[6px]" />
+            <Skeleton className="h-3.5 w-16" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export { Skeleton, SkeletonText, SkeletonCard, SkeletonTable };

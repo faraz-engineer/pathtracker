@@ -17,20 +17,20 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     aria-invalid={error || undefined}
     className={cn(
-      "bg-surface text-foreground data-[placeholder]:text-muted flex h-9 w-full items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-sm shadow-xs transition-[border-color,box-shadow] duration-150",
-      "disabled:bg-subtle disabled:text-muted disabled:cursor-not-allowed disabled:opacity-70",
+      "bg-surface text-foreground data-[placeholder]:text-muted flex h-9 w-full items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-[13px] shadow-xs transition-[border-color,box-shadow] duration-150",
+      "disabled:bg-subtle disabled:text-muted disabled:cursor-not-allowed disabled:opacity-65",
       "cursor-pointer [&>span]:line-clamp-1",
       error
         ? "border-danger focus-visible:outline-danger"
         : "border-hairline hover:border-border-strong focus-visible:border-accent focus-visible:outline-accent",
-      "focus-visible:outline-2 focus-visible:outline-offset-0",
+      "focus-visible:shadow-[0_0_0_3px_var(--accent-glow)] focus-visible:outline-1 focus-visible:outline-offset-0",
       className
     )}
     {...props}
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="text-muted h-4 w-4 shrink-0" aria-hidden="true" />
+      <ChevronDown className="text-muted h-3.5 w-3.5 shrink-0" aria-hidden="true" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -73,7 +73,7 @@ const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        "bg-elevated text-foreground border-hairline relative z-50 max-h-80 min-w-[8rem] overflow-hidden rounded-md border shadow-lg",
+        "bg-elevated text-foreground border-hairline relative z-50 max-h-80 min-w-[8rem] overflow-hidden rounded-md border shadow-[var(--surface-highlight),var(--shadow-lg)]",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className
@@ -115,7 +115,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "text-foreground focus:bg-subtle relative flex w-full cursor-pointer items-center rounded-[6px] py-1.5 pr-8 pl-2.5 text-sm transition-colors outline-none select-none",
+      "text-foreground focus:bg-hover relative flex w-full cursor-pointer items-center rounded-[6px] py-1.5 pr-8 pl-2.5 text-[13px] transition-colors outline-none select-none",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}

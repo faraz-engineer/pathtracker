@@ -5,8 +5,8 @@ A private career-goal command center designed for a BS Computer Science student 
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router) + React 19 + TypeScript (`strict: true`)
-- **Styling & UI:** Tailwind CSS v4, custom editorial design system (`src/components/ui`), Lucide icons
-- **Animation:** Framer Motion with reduced-motion awareness and shared motion tokens
+- **Styling & UI:** Tailwind CSS v4, Geist Sans / Instrument Serif / Geist Mono, Radix UI, `vaul`, `cmdk`, `sonner`, Lucide icons
+- **Animation:** Framer Motion with spring tokens & `@number-flow/react` tabular counters
 - **Data Visualization & Drag-and-Drop:** Recharts, `@dnd-kit/core` + `@dnd-kit/sortable`
 - **Forms & Validation:** React Hook Form, Zod, `date-fns`
 - **Backend:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`) with Postgres Row Level Security
