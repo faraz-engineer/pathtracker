@@ -1,12 +1,1 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/reminders",
-      "schedule": "0 9 * * *"
-    },
-    {
-      "path": "/api/cron/careers-monitor",
-      "schedule": "0 8,20 * * *"
-    }
-  ]
-}
+{}
