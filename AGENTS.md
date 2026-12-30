@@ -15,3 +15,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+This is completely open source and free for everyone who wants to use this to track their progress and tell me after use it i would like to know how you fee it after use this tool in your daily life or how this tool help in your progress and if you want to give me any suggestion to update this tool i will very thankful to you 
