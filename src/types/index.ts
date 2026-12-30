@@ -43,6 +43,8 @@ export const PATHTRACKER_TABLES = [
   "apprenticeship_logs",
   "practice_logs",
   "reminders",
+  "international_readiness",
+  "careers_page_monitors",
 ] as const;
 
 export type PathTrackerTable = (typeof PATHTRACKER_TABLES)[number];

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 
-const PUBLIC_PATHS = ["/login", "/auth/callback"];
+const PUBLIC_PATHS = ["/login", "/auth/callback", "/api/cron"];
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
@@ -29,7 +29,7 @@ export async function updateSessionAndProtectRoutes(request: NextRequest): Promi
   const publicRoute = isPublicPath(pathname);
 
   if (!isSupabaseConfigured()) {
-    if (pathname.startsWith("/api/")) {
+    if (pathname.startsWith("/api/") && !publicRoute) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
     if (!publicRoute) {

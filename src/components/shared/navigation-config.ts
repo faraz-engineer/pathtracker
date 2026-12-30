@@ -6,6 +6,7 @@ import {
   Compass,
   Factory,
   FileText,
+  Globe2,
   GraduationCap,
   Map,
   Settings,
@@ -33,6 +34,13 @@ export const PRIMARY_NAV_ITEMS: readonly NavRouteItem[] = [
     group: "Career",
   },
   { id: "companies", label: "Companies", href: "/companies", icon: Building2, group: "Career" },
+  {
+    id: "international",
+    label: "International",
+    href: "/international",
+    icon: Globe2,
+    group: "Career",
+  },
   { id: "skills", label: "Skills", href: "/skills", icon: Sparkles, group: "Growth" },
   { id: "academics", label: "Academics", href: "/academics", icon: GraduationCap, group: "Growth" },
   {

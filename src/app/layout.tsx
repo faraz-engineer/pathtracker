@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { loadTelegramSettings, loadUserReminders } from "@/features/reminders/queries";
 import { Providers } from "@/components/shared/theme-provider";
 import { AppShell } from "@/components/shared/app-shell";
 import "./globals.css";
@@ -57,6 +58,9 @@ export default async function RootLayout({
 }>) {
   const isDev = process.env.NODE_ENV === "development";
   const user = await getAuthenticatedUser();
+  const [reminders, telegramSettings] = user
+    ? await Promise.all([loadUserReminders(user.id), loadTelegramSettings(user.id)])
+    : [[], { telegramChatId: "", telegramEnabled: false, isBotConfigured: false }];
 
   return (
     <html
@@ -70,7 +74,12 @@ export default async function RootLayout({
       >
         <div className="pt-noise-overlay" aria-hidden="true" />
         <Providers>
-          <AppShell isDev={isDev} userEmail={user?.email ?? null}>
+          <AppShell
+            isDev={isDev}
+            userEmail={user?.email ?? null}
+            reminders={reminders}
+            telegramSettings={telegramSettings}
+          >
             {children}
           </AppShell>
         </Providers>

@@ -119,7 +119,7 @@ function AddJobDrawer({ open, onOpenChange, onSuccess }: SubDrawerProps) {
       url: "",
       location: "",
       country: "Pakistan",
-      category: "pakistan_mto",
+      category: "mto",
       deadline: "",
       status: "open",
       notes: "",
@@ -192,10 +192,10 @@ function AddJobDrawer({ open, onOpenChange, onSuccess }: SubDrawerProps) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="pakistan_mto">Pakistan IT MTO</SelectItem>
-                      <SelectItem value="international_graduate">International Graduate</SelectItem>
-                      <SelectItem value="internship">Industrial Internship</SelectItem>
-                      <SelectItem value="graduate_scheme">Graduate Scheme</SelectItem>
+                      <SelectItem value="mto">MTO</SelectItem>
+                      <SelectItem value="graduate_trainee">Graduate Trainee</SelectItem>
+                      <SelectItem value="it_officer">IT Officer</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                 )}

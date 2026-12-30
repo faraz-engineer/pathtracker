@@ -94,6 +94,9 @@ export const companySchema = z.object({
     .optional()
     .default(null),
   typicalHiringMonths: optionalSafeTextSchema({ max: 160, label: "Typical hiring months" }),
+  hiringMonths: z.array(z.coerce.number().int().min(1).max(12)).max(12).default([]),
+  testPattern: optionalSafeTextSchema({ max: 2000, multiline: true, label: "Test pattern" }),
+  notes: optionalSafeTextSchema({ max: 4000, multiline: true, label: "Personal notes" }),
   careersPageUrl: optionalHttpUrlSchema,
   priority: z.coerce.number().int().min(1).max(5).default(2),
 });
@@ -105,7 +108,16 @@ export const jobPostingSchema = z.object({
   url: optionalHttpUrlSchema,
   location: optionalSafeTextSchema({ max: 160, label: "Location" }),
   country: safeTextSchema({ min: 1, max: 80, label: "Country" }),
-  category: z.enum(["pakistan_mto", "international_graduate", "internship", "graduate_scheme"]),
+  category: z.enum([
+    "mto",
+    "graduate_trainee",
+    "it_officer",
+    "other",
+    "pakistan_mto",
+    "international_graduate",
+    "internship",
+    "graduate_scheme",
+  ]),
   deadline: optionalIsoDateSchema,
   status: z.enum(["watching", "open", "applied", "closed", "archived"]).default("open"),
   notes: optionalSafeTextSchema({ max: 4000, multiline: true, label: "Notes" }),
@@ -117,6 +129,35 @@ export const applicationSchema = z.object({
   appliedAt: optionalIsoDateSchema,
   nextStep: optionalSafeTextSchema({ max: 300, label: "Next step" }),
   notes: optionalSafeTextSchema({ max: 4000, multiline: true, label: "Notes" }),
+});
+
+export const applicationDetailSchema = z.object({
+  stage: z.enum(["saved", "applied", "test", "interview", "offer", "rejected"]),
+  appliedAt: optionalIsoDateSchema,
+  interviewDate: optionalIsoDateSchema,
+  testDate: optionalIsoDateSchema,
+  contactPerson: optionalSafeTextSchema({ max: 160, label: "Contact person" }),
+  documentsUsed: z
+    .array(safeTextSchema({ min: 1, max: 120, label: "Document" }))
+    .max(20, "You can attach up to 20 documents.")
+    .default([]),
+  nextStep: optionalSafeTextSchema({ max: 300, label: "Next step" }),
+  notes: optionalSafeTextSchema({ max: 4000, multiline: true, label: "Notes" }),
+});
+
+export const telegramSettingsSchema = z.object({
+  telegramChatId: z
+    .union([z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((val) => {
+      if (val === null || val === undefined) return null;
+      const trimmed = val.trim();
+      return trimmed === "" ? null : trimmed;
+    })
+    .refine((val) => val === null || /^[-\w]{3,64}$/.test(val), {
+      message: "Enter a valid numeric Telegram Chat ID (e.g. 123456789).",
+    }),
+  telegramEnabled: z.boolean().default(false),
 });
 
 export const skillSchema = z.object({
@@ -160,11 +201,33 @@ export const documentMetadataSchema = z.object({
     .number()
     .int()
     .min(0)
-    .max(100 * 1024 * 1024)
+    .max(10 * 1024 * 1024)
     .default(0),
   storagePath: optionalSafeTextSchema({ max: 512, label: "Storage path" }),
+  externalUrl: optionalHttpUrlSchema,
   versionLabel: safeTextSchema({ min: 1, max: 40, label: "Version label" }).default("v1.0"),
   notes: optionalSafeTextSchema({ max: 1000, multiline: true, label: "Notes" }),
+});
+
+export const internationalCountrySchema = z.object({
+  country: z.enum(["UAE", "Qatar", "Saudi Arabia", "Turkey", "China"]),
+  visaNotes: optionalSafeTextSchema({ max: 2000, multiline: true, label: "Visa notes" }),
+  languageToLearn: optionalSafeTextSchema({ max: 200, label: "Language to learn" }),
+  relevantCertifications: z
+    .array(safeTextSchema({ min: 1, max: 120, label: "Certification" }))
+    .max(20)
+    .default([]),
+  checklist: z
+    .array(
+      z.object({
+        id: safeTextSchema({ min: 1, max: 60, label: "Checklist item id" }),
+        label: safeTextSchema({ min: 1, max: 200, label: "Checklist item" }),
+        done: z.boolean(),
+      })
+    )
+    .max(30)
+    .default([]),
+  notes: optionalSafeTextSchema({ max: 2000, multiline: true, label: "Notes" }),
 });
 
 export const cgpaSemesterSchema = z.object({
@@ -216,6 +279,29 @@ export const reminderSchema = z.object({
   milestoneId: optionalUuidSchema,
   applicationId: optionalUuidSchema,
   notes: optionalSafeTextSchema({ max: 1000, multiline: true, label: "Notes" }),
+});
+
+export const careersMonitorSchema = z.object({
+  companyName: safeTextSchema({ min: 1, max: 160, label: "Company name" }),
+  careersUrl: safeTextSchema({ min: 8, max: 2048, label: "Careers page URL" }).refine(
+    (val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "URL must start with http:// or https://." }
+  ),
+  checkIntervalHours: z.coerce
+    .number()
+    .int()
+    .refine((val) => val === 12 || val === 24, {
+      message: "Check frequency must be 12 hours (twice daily) or 24 hours (once daily).",
+    })
+    .default(12),
+  enabled: z.boolean().default(true),
 });
 
 export type ValidationOutcome<T> =

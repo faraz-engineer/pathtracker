@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
+  Bell,
   ChevronDown,
   Compass,
   Layers,
@@ -19,6 +20,8 @@ import {
 import { cn } from "@/lib/utils";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { signOutAction } from "@/features/auth/actions";
+import type { ReminderRecord, TelegramSettings } from "@/features/reminders/queries";
+import { NotificationsDrawer } from "@/features/reminders/components/notifications-drawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +34,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { CommandPalette } from "@/components/shared/command-palette";
+import { OfflineBanner } from "@/components/shared/offline-banner";
 import {
   MOBILE_BOTTOM_NAV_IDS,
   PRIMARY_NAV_ITEMS,
@@ -40,6 +44,8 @@ import {
 interface AppShellProps {
   isDev: boolean;
   userEmail?: string | null;
+  reminders?: ReminderRecord[];
+  telegramSettings?: TelegramSettings;
   children: React.ReactNode;
 }
 
@@ -48,14 +54,21 @@ const NAV_GROUPS = ["Core", "Career", "Growth", "System"] as const;
 /**
  * PathTracker Application Shell:
  * - Collapsible desktop sidebar with grouped routes & shared layoutId active pill
- * - Top command bar with Cmd+K search trigger, theme toggle, and accessible user menu
+ * - Top command bar with Cmd+K search trigger, notifications bell, theme toggle, and accessible user menu
  * - Mobile bottom navigation bar + Vaul "More" sheet covering all 11 routes
  * - Omits dashboard chrome on /login
  */
-export function AppShell({ isDev, userEmail = null, children }: AppShellProps) {
+export function AppShell({
+  isDev,
+  userEmail = null,
+  reminders = [],
+  telegramSettings = { telegramChatId: "", telegramEnabled: false, isBotConfigured: false },
+  children,
+}: AppShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = React.useState(false);
   const [commandOpen, setCommandOpen] = React.useState(false);
+  const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = React.useState(false);
   const [userMenuOpen, setUserMenuOpen] = React.useState(false);
   const userMenuRef = React.useRef<HTMLDivElement>(null);
@@ -109,7 +122,7 @@ export function AppShell({ isDev, userEmail = null, children }: AppShellProps) {
           <div
             className={cn(
               "border-hairline flex h-14 items-center border-b px-3",
-              collapsed ? "justify-center" : "justify-between"
+              collapsed ? "justify-center gap-1" : "justify-between"
             )}
           >
             <Link
@@ -130,22 +143,26 @@ export function AppShell({ isDev, userEmail = null, children }: AppShellProps) {
               )}
             </Link>
 
-            {!collapsed && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => setCollapsed(true)}
-                    aria-label="Collapse sidebar"
-                  >
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setCollapsed((prev) => !prev)}
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                >
+                  {collapsed ? (
+                    <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
                     <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">Collapse sidebar</TooltipContent>
-              </Tooltip>
-            )}
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              </TooltipContent>
+            </Tooltip>
           </div>
 
           <nav
@@ -193,69 +210,67 @@ export function AppShell({ isDev, userEmail = null, children }: AppShellProps) {
               </div>
             )}
           </nav>
-
-          {collapsed && (
-            <div className="border-hairline flex justify-center border-t p-2.5">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => setCollapsed(false)}
-                    aria-label="Expand sidebar"
-                  >
-                    <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">Expand sidebar</TooltipContent>
-              </Tooltip>
-            </div>
-          )}
         </aside>
 
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
           {/* Top Command Bar */}
           <header className="border-hairline bg-canvas/85 sticky top-0 z-30 border-b backdrop-blur-md">
-            <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-              <div className="flex items-center gap-2.5">
+            <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <Link
                   href="/"
-                  className="bg-accent-soft border-accent-border text-accent flex h-7 w-7 items-center justify-center rounded-[7px] border md:hidden"
+                  className="bg-accent-soft border-accent-border text-accent flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border md:hidden"
                   aria-label="PathTracker Home"
                 >
                   <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <span className="text-muted hidden text-xs sm:inline">PathTracker</span>
                   <span className="text-muted hidden text-xs sm:inline" aria-hidden="true">
                     /
                   </span>
-                  <span className="text-foreground text-[13px] font-medium whitespace-nowrap">
+                  <span className="text-foreground truncate text-[13px] font-medium">
                     {pageLabel}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => setCommandOpen(true)}
                   aria-label="Open command palette"
                   className={cn(
                     "bg-surface border-hairline text-muted hover:border-border-strong hover:text-foreground",
-                    "focus-visible:outline-accent flex h-8 w-36 cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-xs shadow-xs transition-colors sm:w-64"
+                    "focus-visible:outline-accent flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border text-xs shadow-xs transition-colors sm:w-64 sm:justify-between sm:gap-2 sm:px-2.5"
                   )}
                 >
                   <span className="flex items-center gap-2 truncate">
                     <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">Search or run...</span>
+                    <span className="hidden truncate sm:inline">Search or run...</span>
                   </span>
                   <kbd className="bg-subtle border-hairline type-mono-num hidden rounded-[4px] border px-1.5 py-0.5 text-[10px] sm:inline-block">
                     ⌘K
                   </kbd>
                 </button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setNotificationsOpen(true)}
+                  aria-label="Open notifications and reminders"
+                  className="relative"
+                >
+                  <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+                  {reminders.length > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="bg-accent absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full"
+                    />
+                  )}
+                </Button>
 
                 <ThemeToggle variant="icon" />
 
@@ -328,7 +343,16 @@ export function AppShell({ isDev, userEmail = null, children }: AppShellProps) {
             </div>
           </header>
 
-          <main className="relative flex-1">{children}</main>
+          <OfflineBanner />
+          <a
+            href="#main-content"
+            className="bg-elevated text-foreground focus:border-accent sr-only rounded-md px-3 py-1.5 text-xs font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border"
+          >
+            Skip to main content
+          </a>
+          <main id="main-content" className="relative flex-1">
+            {children}
+          </main>
         </div>
       </div>
 
@@ -407,6 +431,13 @@ export function AppShell({ isDev, userEmail = null, children }: AppShellProps) {
         open={commandOpen}
         onOpenChange={setCommandOpen}
         showDesignSystemLink={isDev}
+      />
+
+      <NotificationsDrawer
+        open={notificationsOpen}
+        onOpenChange={setNotificationsOpen}
+        reminders={reminders}
+        telegramSettings={telegramSettings}
       />
     </>
   );

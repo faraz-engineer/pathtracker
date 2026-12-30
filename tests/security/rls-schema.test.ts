@@ -3,17 +3,22 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PATHTRACKER_TABLES } from "@/types";
 
-const MIGRATION_PATH = path.resolve(
-  __dirname,
-  "../../supabase/migrations/00000000000001_pathtracker_schema.sql"
-);
+const MIGRATIONS_DIR = path.resolve(__dirname, "../../supabase/migrations");
 
-const sql = fs.readFileSync(MIGRATION_PATH, "utf8");
+const sql = fs
+  .readdirSync(MIGRATIONS_DIR)
+  .filter((file) => file.endsWith(".sql"))
+  .sort()
+  .map((file) => fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"))
+  .join("\n");
 
 describe("Supabase SQL Schema & RLS Policy Audit", () => {
   it("defines every required PathTracker table with user_id NOT NULL and timestamps", () => {
     for (const table of PATHTRACKER_TABLES) {
-      const tableRegex = new RegExp(`CREATE TABLE public\\.${table}\\s*\\(([\\s\\S]*?)\\);`, "m");
+      const tableRegex = new RegExp(
+        `CREATE TABLE (?:IF NOT EXISTS )?public\\.${table}\\s*\\(([\\s\\S]*?)\\);`,
+        "m"
+      );
       const match = sql.match(tableRegex);
       expect(match, `Missing CREATE TABLE for ${table}`).not.toBeNull();
 
@@ -38,7 +43,12 @@ describe("Supabase SQL Schema & RLS Policy Audit", () => {
 
   it("enables and forces Row Level Security with auth.uid() = user_id policies on every table", () => {
     for (const table of PATHTRACKER_TABLES) {
-      expect(sql).toContain(`'${table}'`);
+      const inLoop = sql.includes(`'${table}'`);
+      const explicitRls =
+        sql.includes(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`) &&
+        sql.includes(`ALTER TABLE public.${table} FORCE ROW LEVEL SECURITY;`) &&
+        sql.includes(`ON public.${table} FOR SELECT TO authenticated`);
+      expect(inLoop || explicitRls, `Missing RLS enforcement for ${table}`).toBe(true);
     }
 
     expect(sql).toContain("REVOKE ALL ON TABLE public.%I FROM anon;");
